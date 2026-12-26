@@ -1,0 +1,24 @@
+name: 补充或纠错
+description: 补充已有卡片、报告异常格式或提出更正。
+title: "[核对] "
+body:
+  - type: input
+    id: reference
+    attributes:
+      label: 角色、已有记录链接或 Issue 编号
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 需要核对的内容
+      description: 请说明来源和差异。仅粘贴有权公开的玩具卡实际读数，避免任何私密信息或完整日志。
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: 公开确认
+      options:
+        - label: 我同意本次提供的玩具卡材料公开并收录到 Git 历史。
+          required: true

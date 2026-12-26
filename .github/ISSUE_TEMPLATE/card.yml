@@ -1,0 +1,53 @@
+name: 提交玩具卡读数
+description: 每张欧布融合卡单独提交。新投稿先进入公开待验证队列。
+title: "[待验证] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本页公开可见。请只提交本人有权公开的玩具卡读数。已收录的 UID 请走补充或纠错。
+        不要上传个人信息、终端路径、密码、密钥或门禁、交通及支付卡信息。
+  - type: input
+    id: character
+    attributes:
+      label: 卡面角色
+      placeholder: 例如 银河
+    validations:
+      required: true
+  - type: input
+    id: edition
+    attributes:
+      label: 版本、卡号或随附套装
+      placeholder: 不清楚可填未知
+  - type: dropdown
+    id: source
+    attributes:
+      label: 采集方式
+      options:
+        - Android NFC 读数
+        - Proxmark3 读数
+        - 圆环通信记录
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: pages
+    attributes:
+      label: 玩具卡页面
+      description: 粘贴全部实测页或成对 READ 命令与结果。保留页号，不补零。仅提交清理好的数据。
+      placeholder: "00  04 19 E3 76"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 复读或联动情况
+      description: 有无重复读取、异常或写后回读？可以附上使用的圆环型号和实际音效。
+  - type: checkboxes
+    id: disclosure
+    attributes:
+      label: 公开确认
+      options:
+        - label: 我有权公开这张玩具卡的完整 UID 和所提交的页面，同意将读数收入公开 Git 历史，已排除个人信息和凭据。
+          required: true

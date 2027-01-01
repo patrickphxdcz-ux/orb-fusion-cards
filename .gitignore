@@ -18,3 +18,5 @@ Thumbs.db
 /scratch/
 /.pm3/
 /.proxmark3/
+/tools/pm3-easy/
+/tools/PM3-*.txt

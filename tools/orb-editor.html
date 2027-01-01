@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>欧布融合卡 · BIN 编辑器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#202337;font:14px "Segoe UI","Microsoft YaHei",sans-serif;--p:#6246de;--line:#e5e7f0}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main{width:min(1140px,94%);margin:auto;display:flex;gap:14px;align-items:center}nav{height:76px}h1{font-size:19px;margin:0;letter-spacing:.5px}h1 span{font-weight:400;color:#74798e;font-size:15px;border-left:1px solid #dddfea;margin-left:14px;padding-left:14px}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #dcdfea;border-radius:8px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:500}
+button:hover:enabled,select:hover{color:var(--p);border-color:var(--p)}button:disabled{opacity:.44;cursor:default}.primary,.primary:hover:enabled{background:var(--p);color:white;border-color:var(--p)}.primary:hover:enabled{background:#5032cd}
+svg{vertical-align:middle}main{align-items:flex-start;gap:22px;margin-top:26px;margin-bottom:24px}aside{width:330px;flex:none;display:grid;gap:18px}section{background:white;border-radius:15px;border:1px solid var(--line);box-shadow:0 3px 10px #19234a04;overflow:hidden}article{padding:20px}h2{font-size:16px;margin:0}.line{display:flex;align-items:center;gap:9px}.push{margin-left:auto}.muted,small{color:#737991;font-size:13px}.badge{background:#efedfe;color:#6447d9;font-size:12px;padding:4px 9px;border-radius:6px}
+#card{position:relative;isolation:isolate;background:linear-gradient(118deg,#18173f 6%,#43308c 57%,#8868f9);color:white;border-radius:12px;margin:16px 0 12px;padding:19px;overflow:hidden;height:162px;display:flex;flex-direction:column;align-items:start}
+#card svg{position:absolute;z-index:-1;right:-62px;top:-49px;width:264px}
+#card small{color:#dfdaff;font:600 10px Arial;letter-spacing:2px}#name{margin-top:12px;font-size:25px;text-shadow:0 1px 5px #231356}code,#uid,input,.mono{font:15px Consolas,monospace}#uid{margin-top:auto;letter-spacing:1px;font-size:14px}
+select{width:100%;padding:9px;font-size:13px}dl{display:grid;grid-template-columns:80px 1fr;margin:17px 0 0;gap:11px;font-size:13px}dt{color:#777d92}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#changes{max-height:155px;overflow:auto;margin-top:14px}#changes button{width:100%;font:14px Consolas,monospace;justify-content:space-between;border:0;padding:7px;background:#f7f7fc;margin-bottom:3px}strong{color:var(--p)}.hint{line-height:1.8;font-size:12px;color:#737991;padding:0 5px}
+.editor{flex:1;min-width:0}.toolbar{padding:19px 22px 15px}.toolbar button{padding:7px 10px;font-size:13px}.tabs{display:flex;align-items:center;gap:22px;padding:0 22px}.tabs button{padding:5px 0 12px;border:none;border-bottom:2px solid transparent;border-radius:0;color:#70778b}.tabs .active{border-color:var(--p);color:var(--p);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1.15fr repeat(4,1fr) 1.5fr;align-items:center;text-align:center;gap:5px;padding:0 14px}
+.head{background:#f6f7fb;color:#727990;height:39px;font:13px Consolas,monospace;border-block:1px solid var(--line)}#rows{height:clamp(405px,calc(100vh - 319px),810px);overflow:auto;scrollbar-width:thin;scrollbar-color:#cbd0e1 transparent}.row{height:39px;border-bottom:1px solid #f0f1f6;font:14px Consolas,monospace;color:#878ca1}.row:hover,.row:focus-within{background:#f8f8ff}.row b{color:#444b63}.row span:last-child{letter-spacing:3px}
+input{width:100%;max-width:64px;margin:auto;text-align:center;color:#21263c;border:1px solid transparent;background:transparent;border-radius:5px;height:30px;font-weight:600;text-transform:uppercase}input:hover{border-color:#ccc7eb}input:focus{outline:2px solid var(--p);background:white}.changed{background:#eeeaff;color:#603adc}.bad{color:#b52239;background:#ffe7ec}
+footer{padding:13px 20px;border-top:1px solid var(--line);font-size:12px;color:#777d92}#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#23243a;color:white;border-radius:10px;padding:13px 20px;z-index:4;width:max-content;max-width:92%}.empty{text-align:center;color:#898fa4;font-size:13px;padding:17px 0}
+@media(max-width:850px){aside{width:285px}.toolbar,.tabs{padding-inline:12px}.grid{padding:0 5px;gap:2px}.tabs small,h1 span{display:none}}
+@media(max-width:690px){main{flex-direction:column;margin-top:14px;gap:14px}aside,.editor{width:100%}aside{gap:12px}article{padding:14px}#card{height:132px;margin:10px 0}nav{gap:6px;height:62px}nav button{padding:8px;font-size:12px}nav button svg,.toolbar small{display:none}h1{font-size:15px}nav>svg{width:28px}#rows{height:55vh}.row span:last-child{letter-spacing:1px}.hint{display:none}}
+</style>
+<header><nav>
+<svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#6246de"/><g fill="none" stroke="white" stroke-width="2"><circle cx="20" cy="20" r="10"/><ellipse cx="20" cy="20" rx="17" ry="5" transform="rotate(-38 20 20)"/></g></svg>
+<h1>欧布融合卡<span>BIN 编辑器</span></h1>
+<input type="file" id="file" accept=".bin" hidden>
+<button class="push" id="openFile"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 19V5h7l3 3h9v4M2 19l3-8h18l-3 8Z"/></svg>打开 BIN</button>
+<button class="primary" id="save"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>导出新 BIN</button>
+</nav></header>
+<main><aside>
+<section><article><div class="line"><h2>当前卡片</h2><span class="badge push" id="source"></span></div>
+<div id="card">
+<svg viewBox="-130 -130 260 260"><defs>
+<radialGradient id="light"><stop stop-color="#f6ffff"/><stop offset=".12" stop-color="#a8cbff"/><stop offset=".5" stop-color="#997aff" stop-opacity=".65"/><stop offset="1" stop-color="#9266ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="ring" x2=".8" y2=".8"><stop stop-color="#fff"/><stop offset=".4" stop-color="#aaadff" stop-opacity=".2"/><stop offset=".7" stop-color="#dcdcff"/><stop offset="1" stop-color="#a193ff" stop-opacity=".1"/></linearGradient></defs>
+<circle r="107" fill="url(#light)"/><g stroke="url(#ring)" fill="none"><circle r="65" stroke-width="7"/><circle r="74"/><circle r="56" stroke-width="2"/><circle r="84" stroke-dasharray="1 5" stroke-width="4"/><ellipse rx="129" ry="29" transform="rotate(-38)" stroke-width="3"/><ellipse rx="120" ry="39" transform="rotate(-38)"/><circle r="100"/></g><path d="M-100 0 -6 -4 0 -46 5 -4 100 0 5 4 0 46 -5 4Z" fill="#fff" transform="rotate(-38)"/></svg>
+<small>ORB / FUSION CARD</small><b id="name"></b><div id="uid"></div></div>
+<select id="sample" aria-label="选择内置样本"></select>
+<dl><dt>原始文件</dt><dd id="filename"></dd><dt>数据大小</dt><dd>180 字节 · 45 页</dd><dt>扩展区布局</dt><dd id="layout"></dd></dl>
+</article></section>
+<section><article><div class="line"><h2>修改记录</h2><span id="count" class="badge">0 字节</span><button class="push" id="reset" style="padding:5px 9px;font-size:12px">全部还原</button></div><div id="changes"></div></article></section>
+<div class="hint">文件仅在本机处理。导出只保存编辑后的原始字节，不自动重算校验，也不保证圆环能识别新文件。</div>
+</aside>
+<section class="editor">
+<div class="toolbar line"><h2>卡片数据</h2><small>HEX</small><button class="push" id="undo">↶ 撤销</button><button id="redo">↷ 重做</button></div>
+<div class="tabs"><button class="active" id="all">全部页</button><button id="diff">仅看修改</button><small class="push">点击字节编辑 · 支持粘贴连续 HEX</small></div>
+<div class="grid head"><span>页号</span><span>偏移</span><span>+0</span><span>+1</span><span>+2</span><span>+3</span><span>ASCII</span></div>
+<div id="rows"></div>
+<footer class="line"><span id="status">页号与偏移均为十六进制</span><span id="total" class="push"></span></footer>
+</section></main><div id="toast" role="status" hidden></div>
+<script>
+const samples=[{"uid":"0419E33AC74E81","file":"Belial-0419E33AC74E81.bin","hex":"0419E3763AC74E813248FF07F310120042414E4441490B1D05000800B0BB00EE1CCDE103CDA52A28D7B0D04D04396B3408440A8C420F80F5042030E57D52770DFA932387669DEABA350D4FDD29BAF4133FCFAFAE507BD503998323EC04396B3408440A8C420F80F5042030E57D52770DFA932387669DEABA350D4FDD29BAF4133FCFAFAE507BD503998323EC00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"贝利亚"},{"uid":"04F1D84A084F80","file":"Belial-04F1D84A084F80.bin","hex":"04F1D8A54A084F808D48FF07F310120042414E4441490B1D05000800BF92974ED23084877029EE5EDC0928E20FBFEC7470980B171591A53D0BB2F50F1D187E98304526BB5DDDAE9D26B08BCB96E0DCB124B99C9D946E80F128DE0F170FBFEC7470980B171591A53D0BB2F50F1D187E98304526BB5DDDAE9D26B08BCB96E0DCB124B99C9D946E80F128DE0F1700000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"贝利亚"},{"uid":"1D0D3F58820000","file":"Belial-pages.bin","hex":"1D0D3FA758820000DAA3FF07F310120042414E4441490B1D05000800DF06874930896E0DF8D9C47BDEEE5FBC00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"贝利亚"},{"uid":"041DC6CACD4E80","file":"Ginga-041DC6CACD4E80.bin","hex":"041DC657CACD4E80C948FF07F310120042414E4441490B1D050008005E5CF77B3F3E248CBBC8EDE88D4EE8D3839FB4D12572BF1F4F17E641DE48854E13039BEB95B87703C7103694E7FAE55F2770823904CE50E08CFDF419726F9F1C839FB4D12572BF1F4F17E641DE48854E13039BEB95B87703C7103694E7FAE55F2770823904CE50E08CFDF419726F9F1C00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"银河"},{"uid":"0444D7CACD4E81","file":"Ginga-0444D7CACD4E81.bin","hex":"0444D71FCACD4E81C848FF07F310120042414E4441490B1D050008000474088266D28DF7B29C05E7EE400107109206789080E2DBDDEF05B8AEA5FD1F3A19E4F42A3E2734029EDC086FF03FB9B84FBE651943A861949DECC9F7B6FFF9109206789080E2DBDDEF05B8AEA5FD1F3A19E4F42A3E2734029EDC086FF03FB9B84FBE651943A861949DECC9F7B6FFF900000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"银河"},{"uid":"045FC922FE4E80","file":"Ginga-pages.bin","hex":"045FC91A22FE4E801248FF07F310120042414E4441490B1D050008006FE5E6921C134E2300039164E78BCA36F141BDAFBD23CC0EFFD00C2BD3794C6BBD6EAD0114F1FC0EF9A3B6B5146C56120EEBF7D3918F6E2C5E2330F3E618CB8FF141BDAFBD23CC0EFFD00C2BD3794C6BBD6EAD0114F1FC0EF9A3B6B5146C56120EEBF7D3918F6E2C5E2330F3E618CB8F00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"银河"},{"uid":"1D864655820000","file":"MagaBasser-pages.bin","hex":"1D86465555820000D7A3FF07F310120042414E4441490B1D0500080086D34D3DCE72E0B5CDE98D38E5F3F6D700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"魔格巴萨"},{"uid":"047ECC42C74E80","file":"Victory-047ECC42C74E80.bin","hex":"047ECC3E42C74E804B48FF07F310120042414E4441490B1D050008004380E6FBE37BE60856A40706D6938ADE2C3A3FFB376257C1DCDC8E2EE413E25E1D1F3B8EE8F001164316FEEF217E8A225059A8232C77EEB0529621140A8EB0DA2C3A3FFB376257C1DCDC8E2EE413E25E1D1F3B8EE8F001164316FEEF217E8A225059A8232C77EEB0529621140A8EB0DA00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"维克特利"},{"uid":"04856712FE4E81","file":"Victory-pages.bin","hex":"0485676E12FE4E812348FF07F310120042414E4441490B1D050008009B9E909DD3E4A55E5885C7DA6B0A700B51C196CDC57DB7F7B8A29AAE520D0BDA1DC9CBB16901028C0FC8A31CBA9A2DC55BB4E2E82F577A72F5D2068DD8314C9E51C196CDC57DB7F7B8A29AAE520D0BDA1DC9CBB16901028C0FC8A31CBA9A2DC55BB4E2E82F577A72F5D2068DD8314C9E00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"维克特利"},{"uid":"04342582CD4E81","file":"X-04342582CD4E81.bin","hex":"0434259D82CD4E818048FF07F310120042414E4441490B1D05000800E5616AD57AC70E32964B51E38191D2ECD89BCBADE0FBBD5D831E93799458989A978A7C84059F32CBE4192FB87289E4CE44A699097951C51C57AABCA747C5B81DD89BCBADE0FBBD5D831E93799458989A978A7C84059F32CBE4192FB87289E4CE44A699097951C51C57AABCA747C5B81D00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"艾克斯"},{"uid":"04C93582CD4E80","file":"X-04C93582CD4E80.bin","hex":"04C9357082CD4E808148FF07F310120042414E4441490B1D05000800395B6405715929E1EBFB498EFCD487B738781102841FC50A363A797E1B7F9C4B7CBFECF1760842E86FF7D1FE140C0C16E4B9A5C958B9085E3A373A418DCA299E38781102841FC50A363A797E1B7F9C4B7CBFECF1760842E86FF7D1FE140C0C16E4B9A5C958B9085E3A373A418DCA299E00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"艾克斯"},{"uid":"040F8F22FE4E81","file":"X-pages.bin","hex":"040F8F0C22FE4E811348FF07F310120042414E4441490B1D050008006AE210F5E86D1A65212D78C398B1ECFF62227C04D667968B2119D55A9A0C75B1EC9C39DB2AC22735AF554AA2268160B030858923D2E8CB11237263C5AD295AFA62227C04D667968B2119D55A9A0C75B1EC9C39DB2AC22735AF554AA2268160B030858923D2E8CB11237263C5AD295AFA00000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"艾克斯"},{"uid":"1D1FB258820000","file":"Zetton-UR-pages.bin","hex":"1D1FB23858820000DAA3FF07F310120042414E4441490B1D050008000CC5EBE93EBCDF4C9579C7A12AE2B44700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000FFFFFFFF00003FBD040000FF400000000000000000000000","name":"杰顿"}]
+
+const $=id=>document.getElementById(id), hex=n=>n.toString(16).toUpperCase().padStart(2,'0')
+let original,data,back,forward,only,index,fileName,timer,saved
+const cells=[],rows=[],valid=v=>/^[0-9A-F]{2}$/.test(v)
+const dirty=()=>JSON.stringify(data)!==saved
+function toast(msg){
+ clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false
+ timer=setTimeout(()=>$('toast').hidden=true,3500)
+}
+function loadCard(i,file,values){
+ if(data && dirty() && !confirm('切换卡片会丢弃尚未导出的修改。继续吗？')){
+  $('sample').value=index;return
+ }
+ index=i;fileName=file;original=values;data=values.slice();saved=JSON.stringify(data)
+ back=[];forward=[];only=false
+ $('sample').value=i;$('source').textContent=i<0?'本地文件':'内置样本'
+ const match=samples.find(s=>s.hex===values.join(''))
+ $('name').textContent=match?match.name:'自定义卡片'
+ $('filename').textContent=file
+ $('status').textContent='页号与偏移均为十六进制'
+ render();$('rows').scrollTop=0
+}
+function selectCard(i){const s=samples[i];loadCard(i,s.file,s.hex.match(/../g))}
+function change(i,values,typing=false){
+ if(values.every((v,k)=>data[i+k]===v))return
+ const finishing=typing && !valid(data[i]) && back.length && valid(back.at(-1)[i])
+ if(!finishing)back.push(data.slice())
+ forward=[]
+ data.splice(i,values.length,...values);render()
+}
+function historyMove(from,to){
+ if(!from.length)return
+ to.push(data);data=from.pop();render()
+}
+function render(){
+ const changed=[],invalid=data.some(v=>!valid(v))
+ let visible=0
+ rows.forEach((row,p)=>{
+  let modified=false,ascii=''
+  for(let k=0;k<4;k++){
+   const i=p*4+k,v=data[i],cell=cells[i],n=parseInt(v,16)
+   if(cell.value!==v)cell.value=v
+   if(v!==original[i]){changed.push(i);modified=true}
+   cell.className=!valid(v)?'bad':v!==original[i]?'changed':''
+   cell.title='偏移 0x'+hex(i)+' · 原值 '+original[i]
+   ascii+=!valid(v)?'?':n>=32&&n<=126?String.fromCharCode(n):'.'
+  }
+  row.lastChild.textContent=ascii
+  row.style.display=only&&!modified?'none':'grid'
+  if(!only||modified)visible++
+ })
+ $('none').hidden=!!visible
+ $('all').classList.toggle('active',!only);$('diff').classList.toggle('active',only)
+ $('total').textContent=visible+' / 45 页'
+ $('uid').textContent='UID  '+[0,1,2,4,5,6,7].map(i=>valid(data[i])?data[i]:'??').join('')
+ const ext=data.slice(44,140)
+ $('layout').textContent=ext.some(v=>!valid(v))?'输入未完成':ext.every(v=>v==='00')?'全零':ext.slice(0,48).every((v,i)=>v===ext[i+48])?'两段相同':'两段不同'
+ $('save').disabled=invalid;$('undo').disabled=!back.length;$('redo').disabled=!forward.length;$('reset').disabled=!changed.length
+ $('count').textContent=changed.length+' 字节'
+ $('changes').replaceChildren()
+ if(!changed.length)$('changes').innerHTML='<div class="empty">暂无修改</div>'
+ for(const i of changed){
+  const btn=document.createElement('button')
+  btn.innerHTML='<span>页 '+hex(i>>2)+' +'+i%4+'</span><span>'+original[i]+' → <strong>'+(data[i]||'—')+'</strong></span><span>还原</span>'
+  btn.onclick=()=>change(i,[original[i]])
+  $('changes').append(btn)
+ }
+ if(invalid)$('status').textContent='红色字节需填满两位 HEX 才能导出'
+ else if($('status').textContent.startsWith('红色'))$('status').textContent='页号与偏移均为十六进制'
+}
+function focusByte(i,step){
+ while(cells[i]&&!cells[i].offsetWidth)i+=step
+ cells[i]?.focus()
+}
+for(let p=0;p<45;p++){
+ const row=document.createElement('div')
+ row.className='grid row';row.innerHTML='<b>'+hex(p)+'</b><span>0x'+hex(p*4)+'</span>'
+ for(let k=0;k<4;k++){
+  const i=4*p+k,c=document.createElement('input')
+  c.maxLength=2;c.spellcheck=false;c.autocomplete='off'
+  c.setAttribute('aria-label','页 '+hex(p)+' +'+k)
+  c.onfocus=()=>{c.select();if(data.every(valid))$('status').textContent='页 '+hex(p)+' · 偏移 0x'+hex(i)+' · 原值 '+original[i]}
+  c.onclick=()=>c.select()
+  c.oninput=()=>{
+   if(!/^[a-fA-F0-9]{0,2}$/.test(c.value)){c.value=data[i];c.select();toast('仅可输入 0–9 和 A–F');return}
+   change(i,[c.value.toUpperCase()],true)
+   if(valid(data[i]))focusByte(i+1,1)
+  }
+  c.onpaste=e=>{
+   e.preventDefault()
+   const s=e.clipboardData.getData('text').replace(/0x/gi,'').replace(/[\s,]+/g,'').toUpperCase()
+   if(!/^(?:[0-9A-F]{2})+$/.test(s))return toast('请粘贴完整的十六进制字节，例如 42 41 4E 44')
+   if(s.length/2+i>180)return toast('粘贴内容超出卡片范围，未修改')
+   change(i,s.match(/../g));c.select()
+  }
+  c.onkeydown=e=>{
+   if(e.key==='Escape'){change(i,[original[i]]);c.select()}
+   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4,Enter:1}[e.key]
+   if(step){e.preventDefault();focusByte(i+step,step)}
+  }
+  cells.push(c);row.append(c)
+ }
+ row.append(document.createElement('span'));rows.push(row);$('rows').append(row)
+}
+$('rows').insertAdjacentHTML('beforeend','<div class="empty" id="none">暂无修改，切换到全部页开始编辑</div>')
+$('sample').add(new Option('选择内置样本（13 份）',-1));$('sample').options[0].disabled=true
+samples.forEach((s,i)=>$('sample').add(new Option(s.name+' · '+s.uid,i)))
+$('sample').onchange=e=>selectCard(+e.target.value)
+$('undo').onclick=()=>historyMove(back,forward)
+$('redo').onclick=()=>historyMove(forward,back)
+$('reset').onclick=()=>change(0,original)
+for(const id of ['all','diff'])$(id).onclick=()=>{only=id==='diff';render();$('rows').scrollTop=0}
+async function readFile(f){
+ if(!f)return
+ if(f.size!==180)return toast('文件为 '+f.size+' 字节，仅支持 180 字节的完整 BIN')
+ try{loadCard(-1,f.name,Array.from(new Uint8Array(await f.arrayBuffer()),hex))}
+ catch{toast('无法读取文件，请重新选择')}
+}
+$('openFile').onclick=()=>$('file').click()
+$('file').onchange=e=>{readFile(e.target.files[0]);e.target.value=''}
+document.ondragover=e=>e.preventDefault()
+document.ondrop=e=>{e.preventDefault();readFile(e.dataTransfer.files[0])}
+$('save').onclick=()=>{
+ if(!data.every(valid))return
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([Uint8Array.from(data,v=>parseInt(v,16))],{type:'application/octet-stream'}))
+ a.download=fileName.replace(/\.bin$/i,'')+'-edited.bin'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ saved=JSON.stringify(data);toast('已请求下载 '+a.download+' · 180 字节')
+}
+document.onkeydown=e=>{
+ if(!e.ctrlKey&&!e.metaKey)return
+ const key=e.key.toLowerCase()
+ if(['s','z','y'].includes(key)){e.preventDefault();$(key==='s'?'save':key==='y'||e.shiftKey?'redo':'undo').click()}
+}
+window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=''}}
+selectCard(0)
+</script>
+</html>

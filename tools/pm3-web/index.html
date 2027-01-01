@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>欧布融合卡 · PM3 模拟启动器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#202337;font:14px "Segoe UI","Microsoft YaHei",sans-serif;--p:#6246de;--line:#e3e5f0}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main{width:min(1180px,94%);margin:auto;display:flex;gap:14px;align-items:center}nav{height:76px}h1{font-size:19px;letter-spacing:.5px}h1 span{font-weight:400;color:#74798e;font-size:15px;border-left:1px solid #dddfea;margin-left:14px;padding-left:14px}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #dcdfea;border-radius:8px;padding:9px 14px;font-weight:500}
+button:hover:enabled,select:hover{color:var(--p);border-color:var(--p)}button:disabled,select:disabled{opacity:.48;cursor:default}.primary,.primary:hover:enabled{background:var(--p);color:white;border-color:var(--p)}.primary:hover:enabled{background:#5032cd}
+main{align-items:flex-start;gap:22px;margin:28px auto}aside{width:340px;flex:none;padding:23px}section,aside{background:white;border-radius:15px;border:1px solid var(--line);box-shadow:0 3px 10px #19234a04;overflow:hidden}h2{font-size:17px;margin:0}h3{font-size:14px;margin:22px 0 10px}.line{display:flex;align-items:center;gap:10px}.push{margin-left:auto}small,p{color:#717791;font-size:13px;line-height:1.7}#status{color:#6146d5;background:#f0edff;border-radius:30px;padding:7px 14px;font-size:13px}#status:before{content:'●';margin-right:7px}#status[data-stage=running]{color:#087954;background:#def9ee}#status[data-stage=error]{color:#b13246;background:#ffeaef}
+select,#start{flex:1;min-width:0}#drop{border:1.5px dashed #bcb2ed;background:#f7f6ff;width:100%;padding:23px 10px;color:#5842b7;overflow-wrap:anywhere}#drop svg{display:block;margin:0 auto 10px}#drop small{display:block;margin-top:6px}dl{display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:13px;margin:20px 0}dt{color:#757b92}dd{text-align:right;margin:0}#stop:enabled{border-color:#e89eae;color:#c4324c}#note{margin-bottom:0}#error{color:#be3149}
+article{flex:1;min-width:0;display:grid;gap:18px}.bar{padding:16px 20px}.bar button{font-size:13px;padding:6px 10px}pre{margin:0;background:#171a30;color:#cfd7fd;height:clamp(240px,36vh,485px);overflow:auto;font:13px/1.7 Consolas,monospace;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}#info{padding:13px 20px;font:13px Consolas,monospace;color:#626883;border-bottom:1px solid var(--line)}#table{overflow:auto;max-height:45vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}th,td{padding:10px 15px;border-top:1px solid #edeef5;white-space:nowrap}th{background:#f6f7fc;color:#696f86;font-weight:500;position:sticky;top:0}td{font:13px Consolas,monospace}td:nth-child(4){white-space:normal;min-width:180px}td:nth-child(2){color:#6146d5}#empty{text-align:center;margin:30px 10px}#stats{color:#6246de;font-size:13px}
+@media(max-width:800px){main{flex-direction:column;margin-top:16px}aside,article{width:100%}h1 span{display:block;border:none;margin:0;padding:0;font-size:12px}.bar{padding:14px}nav{height:66px}}
+</style>
+<header><nav>
+<svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#6246de"/><g fill="none" stroke="white" stroke-width="2"><circle cx="20" cy="20" r="10"/><ellipse cx="20" cy="20" rx="17" ry="5" transform="rotate(-38 20 20)"/></g></svg>
+<h1>欧布融合卡<span>PM3 模拟启动器</span></h1><div class="push" id="status">连接中</div>
+</nav></header>
+<main><aside>
+<h2>模拟配置</h2>
+<h3><label for="port">设备串口</label></h3>
+<div class="line"><select id="port"></select><button id="refresh">↻ 刷新</button></div>
+<h3>卡片文件</h3>
+<input hidden type="file" accept=".bin" id="file">
+<button id="drop"><svg width="34" height="34" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v6h22v-6M16 21V5m-7 7 7-7 7 7"/></svg><b id="filename">选择或拖入 BIN 文件</b><small id="fileinfo">原始数据 · 180 字节 · 45 页</small></button>
+<dl><dt>卡片 UID</dt><dd id="uid">—</dd><dt>模拟类型</dt><dd>Type 7 · NTAG213 兼容</dd><dt>启动检查</dt><dd>逐字节回读 45 页</dd></dl>
+<div class="line"><button class="primary" id="start" disabled>▶　启动模拟</button><button id="stop" disabled>■　停止并读取</button></div>
+<p id="error" role="alert"></p>
+<p id="note">请移开实体卡并关闭其他串口客户端。启动会覆盖 PM3 临时模拟内存。看到“模拟中”后再靠近圆环。</p>
+</aside>
+<article>
+<section><div class="line bar"><h2>运行日志</h2><button class="push" disabled id="download">下载日志 ↓</button></div>
+<div id="info">等待启动</div><pre id="log"></pre></section>
+<section><div class="line bar"><h2>交互记录</h2><span id="stats" class="push"></span></div>
+<div id="table"><table><thead><tr><th>起始时刻</th><th>来源</th><th>操作</th><th>数据 · HEX</th><th>CRC</th></tr></thead><tbody id="frames"></tbody></table></div>
+<p id="empty">停止模拟后显示读卡器与模拟卡的通信帧。</p>
+</section>
+<small>文件仅发送到本机。请保持启动窗口开启，关闭网页不会停止模拟。也可短按 PM3 按钮结束本轮。</small>
+</article></main>
+<script>
+const $=id=>document.getElementById(id)
+let raw=null,current={},online=false,busy=false,last='',pending=false
+const labels={idle:'待机',loading:'加载与核对中',starting:'等待设备就绪',running:'模拟中',stopping:'等待停止',trace:'读取记录中',done:'已结束',error:'运行出错'}
+async function api(path,headers={},body){
+ const res=await fetch('/'+path,{method:body===undefined?'GET':'POST',headers:{'X-Orb':'__TOKEN__',...headers},body})
+ const value=await res.json()
+ if(!res.ok)throw Error(value)
+ return value
+}
+function controls(){
+ busy=['loading','starting','running','stopping','trace'].includes(current.stage)
+ $('port').disabled=$('refresh').disabled=$('drop').disabled=busy||pending
+ $('start').disabled=busy||pending||!online||!raw||!$('port').value
+ $('stop').disabled=pending||!online||!['starting','running','stopping'].includes(current.stage)
+ $('download').disabled=!current.lines?.length
+}
+async function refresh(){
+ try{
+ const old=$('port').value,ports=await api('ports')
+ $('port').replaceChildren(new Option(ports.length?'请选择 COM 口':'未发现串口',''))
+ ports.forEach(p=>$('port').add(new Option(p,p)))
+ $('port').value=ports.includes(old)?old:ports.length===1?ports[0]:''
+ $('error').textContent=''
+ }catch(e){$('error').textContent=e.message}
+ controls()
+}
+async function choose(file){
+ if(!file||busy||pending)return
+ raw=null;$('uid').textContent='—';$('filename').textContent='选择或拖入 BIN 文件'
+ $('error').textContent='';pending=true;controls()
+ try{
+ if(file.size!==180)throw Error('文件为 '+file.size+' 字节，需要 180 字节的原始 BIN。')
+ raw=new Uint8Array(await file.arrayBuffer())
+ $('filename').textContent=file.name
+ $('uid').textContent=[0,1,2,4,5,6,7].map(i=>raw[i].toString(16).padStart(2,'0')).join('').toUpperCase()
+ }catch(e){$('error').textContent=e.message}
+ pending=false;controls()
+}
+function render(s){
+ current=s;online=true
+ $('status').textContent=labels[s.stage];$('status').dataset.stage=s.stage
+ $('info').textContent=s.uid?'本轮  '+s.port+'  /  UID '+s.uid:'等待启动'
+ const key=s.session+'-'+s.lines.length+'-'+s.stage
+ if(key===last)return
+ last=key
+ const log=$('log'),follow=log.scrollHeight-log.scrollTop-log.clientHeight<55||current.stage==='loading'
+ log.textContent=s.lines.join('\n')||'› 本机服务已连接，等待选择卡片。'
+ if(follow)log.scrollTop=log.scrollHeight
+ $('frames').replaceChildren()
+ let reads=0,writes=0
+ for(const [start,end,source,data,crc,desc] of s.frames){
+ const tr=document.createElement('tr'),[op,page]=data.split(/\s+/)
+ let action=desc||'响应'
+ if(source==='Rdr'&&op==='30'){reads++;action='读 0x'+page}
+ if(source==='Rdr'&&op==='A2'){writes++;action='写 0x'+page}
+ for(const v of [start,source==='Rdr'?'读卡器':'模拟卡',action,data,crc||'—']){
+ const cell=document.createElement('td');cell.textContent=v;tr.append(cell)
+ }
+ $('frames').append(tr)
+ }
+ $('stats').textContent=s.frames.length+' 帧 · 读 '+reads+' · 写 '+writes
+ $('empty').hidden=!!s.frames.length
+ $('empty').textContent=s.stage==='done'?'未解析到通信帧，请查看运行日志。':'停止模拟后显示读卡器与模拟卡的通信帧。'
+ $('note').textContent=({starting:'等待客户端返回提示。若长时间没有输出，可点击停止并读取或短按 PM3 按钮。',running:'现在可将 PM3 靠近圆环。完成后点击停止并读取，或短按 PM3 按钮。',stopping:'若仍在模拟，请短按 PM3 按钮。',loading:'正在准备设备。若长时间未显示就绪，请检查启动窗口，必要时短按 PM3 按钮。',error:'请查看日志末尾的错误，确认串口和设备后重试。'})[s.stage]||'请移开实体卡并关闭其他串口客户端。启动会覆盖 PM3 临时模拟内存。看到“模拟中”后再靠近圆环。'
+}
+async function poll(){
+ try{render(await api('state'))}catch{online=false;$('status').textContent='服务断开 · 请检查启动窗口'}
+ controls();setTimeout(poll,650)
+}
+async function send(start){
+ pending=true;controls();$('error').textContent=''
+ try{
+ if(start)await api('start',{'X-Port':$('port').value},raw)
+ else await api('stop',{'X-Session':current.session},'')
+ render(await api('state'))
+ }catch(e){$('error').textContent=e.message}
+ pending=false;controls()
+}
+$('start').onclick=()=>send(true);$('stop').onclick=()=>send(false)
+$('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.download='PM3-'+current.uid+'-'+Date.now()+'.txt'
+ a.href=URL.createObjectURL(new Blob([$('info').textContent+'\r\n'+current.lines.join('\r\n')],{type:'text/plain'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('port').onchange=controls;$('refresh').onclick=refresh
+$('drop').onclick=()=>$('file').click()
+$('file').onchange=e=>{choose(e.target.files[0]);e.target.value=''}
+document.ondragover=e=>e.preventDefault()
+document.ondrop=e=>{e.preventDefault();choose(e.dataTransfer.files[0])}
+refresh();poll()
+</script></html>

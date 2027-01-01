@@ -4,6 +4,12 @@
 
 **[按角色查卡](CATALOG.md)**　·　**[提交一张卡](https://github.com/patrickphxdcz-ux/orb-fusion-cards/issues/new?template=card.yml)**　·　**[查看待验证投稿](data/unverified/)**　·　[补充或纠错](https://github.com/patrickphxdcz-ux/orb-fusion-cards/issues/new?template=correction.yml)
 
+## 卡片工具
+
+[下载仓库 ZIP](https://github.com/patrickphxdcz-ux/orb-fusion-cards/archive/refs/heads/main.zip) 后解压，打开 `tools` 文件夹。双击 `orb-editor.html` 可离线查看、编辑和导出卡片。Windows 用户配好 Python 和 Proxmark3 客户端后，双击 `PM3-Web.cmd` 可选择 COM 口、模拟卡片并查看通信记录。
+
+**[使用说明与常见问题](tools/README.md)** · [编辑器源码](tools/orb-editor.html) · [启动器源码](tools/pm3-web/)
+
 ## 从哪里看起
 
 [贝利亚样本](data/verified/0419E33AC74E81.json)有 45 页读数。[赛罗样本](data/partial/0417427ACA4E81.json)来自一次通信记录，只保留实际读到的 15 页。页号使用十六进制，每页 4 字节。

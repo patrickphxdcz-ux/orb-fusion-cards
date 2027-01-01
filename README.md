@@ -4,6 +4,12 @@
 
 **[按角色查卡](CATALOG.md)**　·　**[提交一张卡](https://github.com/patrickphxdcz-ux/orb-fusion-cards/issues/new?template=card.yml)**　·　**[查看待验证投稿](data/unverified/)**　·　[补充或纠错](https://github.com/patrickphxdcz-ux/orb-fusion-cards/issues/new?template=correction.yml)
 
+## 社区投稿抽查
+
+[ORB RING 批次 65 份数据](reports/orb-ring-01/index.md) · [四份实测与结论](reports/orb-ring-01/README.md)
+
+贝利亚、哥尔赞和欧布起源均报出对应名称。捷德在 DX 圆环上完成了三组读写，现场听到错误音效，UR 待测。四份均已核对模拟数据，其余 60 份待验证，1 份异常单列。
+
 ## 卡片工具
 
 [下载仓库 ZIP](https://github.com/patrickphxdcz-ux/orb-fusion-cards/archive/refs/heads/main.zip) 后解压，打开 `tools` 文件夹。双击 `orb-editor.html` 可离线查看、编辑和导出卡片。Windows 用户配好 Python 和 Proxmark3 客户端后，双击 `PM3-Web.cmd` 可选择 COM 口、模拟卡片并查看通信记录。

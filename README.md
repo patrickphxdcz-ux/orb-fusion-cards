@@ -8,7 +8,7 @@
 
 [下载仓库 ZIP](https://github.com/patrickphxdcz-ux/orb-fusion-cards/archive/refs/heads/main.zip) 后解压，打开 `tools` 文件夹。双击 `orb-editor.html` 可离线查看、编辑和导出卡片。Windows 用户配好 Python 和 Proxmark3 客户端后，双击 `PM3-Web.cmd` 可选择 COM 口、模拟卡片并查看通信记录。
 
-**[使用说明与常见问题](tools/README.md)** · [编辑器源码](tools/orb-editor.html) · [启动器源码](tools/pm3-web/)
+**[使用说明与常见问题](tools/README.md)** · [实测固件与客户端版本](tools/README.md#实测固件与客户端版本) · [编辑器源码](tools/orb-editor.html) · [启动器源码](tools/pm3-web/)
 
 ## 从哪里看起
 
